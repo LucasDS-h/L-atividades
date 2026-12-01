@@ -2,15 +2,12 @@ const express = require('express')
 
 const router = express.Router()
 
-const {
-    listarTodos,
-    buscarPorID,
-    criar,
-    atualizar,
-    excluir } = require('../controllers/produtoController')
+const produtoController = require('../controllers/produtoController')
 
-router.get('/listarTodos', listarTodos);
-router.get('/buscarPorID/id', buscarPorID);
-router.post('/criar', criar);
-router.put('atualizar/id', atualizar);
-router.delete('/excluir/id', excluir);
+router.get('/', produtoController.listar);
+router.get('//id', produtoController.buscarPorID);
+router.post('/', produtoController.criar);
+router.put('/id', produtoController.atualizar);
+router.delete('//id', produtoController.excluir);
+
+module.exports = router;

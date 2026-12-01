@@ -53,4 +53,59 @@ const produtoController = {
         }
     },
 
+    async atualizar(req, res) {
+        try{
+        const id = Number(req.params.id);
+        const { nome, descricao, preco } = req.body;
+        const precoNumero = Number(preco)
+
+        if(!Number.isInteger(id) || id <=0){
+            return res.status(400).json({Mensagem: 'ID Invalido'})
+        }
+            if(!nome || !String(nome).trim() || preco == undefined ||
+                preco === ''|| Number.isFinite(precoNumero) || precoNumero < 0) {
+                    return res.status(400).json({Mensagem: 'nome e/ou preço invalido'})
+            }
+
+            const produtoExiste = await produtoExiste.buscarPorID(id);
+
+            if(!produtoExiste) {
+                return res.status(404).json({Mensagem: 'produto n encontrado'});
+            }
+
+            await produtoModel.atualizar(id, {
+                nome: String(nome).trim(),
+                descricao: descricao ? String(descricao).trim() : null,
+                preco: precoNumero
+            });
+
+            return res.status(200).json({Mensagem: 'produto atualizado com batatas'})
+        } catch (erro){
+            console.error('erro ao atualizar produto', erro)
+            return res.status(500).json({Mensagem: 'batata errada'})
+            }
+        },
+
+        async excluir (req, res) {
+            try {
+                const id = Number(req.params.id)
+
+                if(!Number.isInteger(id) || id <=0){
+                    return res.status(400).json({Mensagem: 'ID Invalido'})
+                }
+
+                const quantidadeExcluida = await produtoModel.excluir(id);
+
+                if(quantidadeExcluida === 0) {
+                    return res.status(400).json({Mensagem: 'produto no encontrado'});
+                }
+
+                return res.status(200).json({Mensagem: 'produto deletado'})
+            } catch (erro) {
+                console.erro('error seu batata', erro)
+                return res.status(500).json({Mensagem: 'erro ao excluir o produto'})
+            }
+        }
 }
+
+module.exports = produtoController
