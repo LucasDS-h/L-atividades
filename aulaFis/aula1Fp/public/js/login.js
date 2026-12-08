@@ -1,30 +1,50 @@
-const API_URL = '/api/usuarios';
+document.querySelector(".card").addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-const form = document.querySelector('form');
-const nome = document.getElementById('nome');
-const email = document.getElementById('email');
-const senha = document.getElementById('senha');
+  const btn = document.querySelector("#btnCD");
+  const dados = {
+    nome: document.querySelector("#nome").value.trim(),
+    email: document.querySelector("#email").value.trim(),
+    senha: document.querySelector("#senha").value,
+    isAdmin: false,
+  };
 
-form.addEventListener('submit', async (evento) => {
-    evento.preventDefault();
+  btn.disabled = true;
+  //evita que o usuario click mais que uma vez para evitar que faça mais de um cadastro >:)
 
-    const dados = {
-        nome: nome.value.trim(),
-        email: email.value.trim(),
-        senha: senha.value,
-        isadmin: false
-    };
+  try {
+    const res = await fetch("http://localhost:3000/api/usuarios/cadastrar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dados),
+    });
 
+    const texto = await res.text();
+    let data = {};
     try {
-        const resposta = await fetch('http://localhost:3000/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(dados)
-        });
-
-        const resultado = await resposta.json();
-        if (!resposta.ok) throw new Error(resultado.mensagem || 'Erro ao enviar dados');
-    } catch (erro) {
-        console.error(erro.message);
+      data = JSON.parse(texto);
+    } catch {
+      data = { mensagem: texto };
     }
+
+    if (!res.ok) {
+        //o res da a resposta do fetch que diz se http que deu certo no status 
+      alert(data.info || data.mensagem || data || "Erro ao cadastrar");
+      return;
+    }
+
+    localStorage.setItem("usuario", JSON.stringify(data));
+    alert("Cadastrado com sucesso!");
+    e.target.reset();
+  } catch (erro) {
+    console.error("Detalhe do erro:", erro);
+    alert("Erro: " + erro.message);
+  } finally {
+    btn.disabled = false;
+  }
 });
+
+//target limpa todos os campo 
+//btn disabled = false é reativa bo boton para que o usuario posa utilizar denovo
+
+//essa parte foi feito com muita ia ent bota que o login n foi feito + eu tinha que tentar e comprender ele XD
